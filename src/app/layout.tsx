@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ContaApp - Contabilitate Simplificata",
+  title: "HawaiiContabilitate - Contabilitate Simplificata",
   description: "Aplicatie de contabilitate pentru gestionarea firmelor client",
 };
 

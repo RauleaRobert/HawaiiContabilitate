@@ -31,7 +31,7 @@ export function Sidebar() {
     <aside className="fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-border bg-card">
       <div className="flex h-16 items-center gap-2 border-b border-border px-6">
         <Calculator className="h-6 w-6 text-primary" />
-        <span className="text-lg font-semibold tracking-tight">ContaApp</span>
+        <span className="text-lg font-semibold tracking-tight">HawaiiContabilitate</span>
       </div>
 
       <nav className="flex-1 space-y-1 px-3 py-4">
