@@ -1,5 +1,13 @@
 import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { internalMutation, mutation, query } from "./_generated/server";
+
+const sourceValidator = v.union(
+  v.literal("spv"),
+  v.literal("manual"),
+  v.literal("created"),
+  v.literal("ocr"),
+  v.literal("email")
+);
 
 export const listByClient = query({
   args: {
@@ -65,6 +73,7 @@ export const create = mutation({
       v.literal("cancelled")
     ),
     notes: v.optional(v.string()),
+    source: v.optional(sourceValidator),
     items: v.array(
       v.object({
         description: v.string(),
@@ -80,8 +89,67 @@ export const create = mutation({
   },
   returns: v.id("invoices"),
   handler: async (ctx, args) => {
-    const { items, ...invoiceData } = args;
-    const invoiceId = await ctx.db.insert("invoices", invoiceData);
+    const { items, source, ...rest } = args;
+    const invoiceId = await ctx.db.insert("invoices", {
+      ...rest,
+      source: source ?? "manual",
+    });
+    for (const item of items) {
+      await ctx.db.insert("invoiceItems", { ...item, invoiceId });
+    }
+    return invoiceId;
+  },
+});
+
+// Insert (or skip if already present) an invoice pulled from ANAF SPV.
+// Dedup by (clientId, spvMessageId).
+export const upsertFromSpv = internalMutation({
+  args: {
+    clientId: v.id("clients"),
+    spvMessageId: v.string(),
+    spvDownloadId: v.optional(v.string()),
+    type: v.union(v.literal("emisa"), v.literal("primita")),
+    series: v.string(),
+    number: v.string(),
+    issueDate: v.string(),
+    dueDate: v.optional(v.string()),
+    counterpartyName: v.string(),
+    counterpartyCui: v.optional(v.string()),
+    subtotal: v.number(),
+    tvaAmount: v.number(),
+    total: v.number(),
+    notes: v.optional(v.string()),
+    items: v.array(
+      v.object({
+        description: v.string(),
+        unit: v.string(),
+        quantity: v.number(),
+        unitPrice: v.number(),
+        tvaRate: v.number(),
+        totalWithoutTva: v.number(),
+        tvaAmount: v.number(),
+        total: v.number(),
+      })
+    ),
+  },
+  returns: v.union(v.id("invoices"), v.null()),
+  handler: async (ctx, args) => {
+    const existing = await ctx.db
+      .query("invoices")
+      .withIndex("by_client_spv_message", (q) =>
+        q.eq("clientId", args.clientId).eq("spvMessageId", args.spvMessageId)
+      )
+      .unique();
+    if (existing) {
+      return null;
+    }
+    const { items, ...rest } = args;
+    const invoiceId = await ctx.db.insert("invoices", {
+      ...rest,
+      status: "sent",
+      source: "spv",
+      spvSyncedAt: Date.now(),
+    });
     for (const item of items) {
       await ctx.db.insert("invoiceItems", { ...item, invoiceId });
     }

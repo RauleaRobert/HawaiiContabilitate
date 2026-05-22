@@ -28,15 +28,17 @@ export function ReportsContent() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Rapoarte</h1>
+          <h1 className="font-[var(--font-heading)] text-3xl tracking-tight text-[#2d1b0e]">Rapoarte</h1>
           <p className="text-muted-foreground">
             Rapoarte financiare si TVA
           </p>
         </div>
-        <Card className="border-dashed">
+        <Card className="border-dashed border-[#d4873f]/30 bg-gradient-to-br from-[#faf7f2] to-[#f5ebe0]">
           <CardContent className="flex flex-col items-center justify-center py-16">
-            <BarChart3 className="h-12 w-12 text-muted-foreground/50 mb-4" />
-            <h3 className="text-lg font-medium">Selecteaza o firma</h3>
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#d4873f]/10 mb-4">
+              <BarChart3 className="h-8 w-8 text-[#d4873f]" />
+            </div>
+            <h3 className="font-[var(--font-heading)] text-xl">Selecteaza o firma</h3>
             <p className="text-sm text-muted-foreground mt-1">
               Alege o firma din meniul din partea de sus pentru a genera rapoarte
             </p>
@@ -57,7 +59,7 @@ export function ReportsContent() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Rapoarte</h1>
+        <h1 className="font-[var(--font-heading)] text-3xl tracking-tight text-[#2d1b0e]">Rapoarte</h1>
         <p className="text-muted-foreground">
           {selectedClient?.name} &mdash; Rapoarte financiare
         </p>
@@ -67,7 +69,7 @@ export function ReportsContent() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-base">
-              <TrendingUp className="h-4 w-4 text-emerald-600" />
+              <TrendingUp className="h-4 w-4 text-[#d4873f]" />
               Jurnal TVA Vanzari
             </CardTitle>
           </CardHeader>
@@ -96,7 +98,7 @@ export function ReportsContent() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-base">
-              <TrendingDown className="h-4 w-4 text-blue-600" />
+              <TrendingDown className="h-4 w-4 text-[#2d8b7a]" />
               Jurnal TVA Cumparari
             </CardTitle>
           </CardHeader>
@@ -151,7 +153,7 @@ export function ReportsContent() {
                 <span>{stats.tvaSold > 0 ? "TVA de plata:" : "TVA de recuperat:"}</span>
                 <span
                   className={
-                    stats.tvaSold > 0 ? "text-red-600" : "text-emerald-600"
+                    stats.tvaSold > 0 ? "text-[#c0392b]" : "text-[#2d8b7a]"
                   }
                 >
                   {formatCurrency(Math.abs(stats.tvaSold))}
@@ -173,13 +175,13 @@ export function ReportsContent() {
           <div className="max-w-md space-y-3">
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Venituri (facturi emise):</span>
-              <span className="font-medium text-emerald-600">
+              <span className="font-medium text-[#2d8b7a]">
                 {formatCurrency(stats.totalInvoiced - stats.tvaDePlata)}
               </span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Cheltuieli totale:</span>
-              <span className="font-medium text-red-600">
+              <span className="font-medium text-[#c0392b]">
                 {formatCurrency(stats.totalExpenses - stats.tvaDeRecuperat + (stats.totalReceived - stats.tvaDeRecuperat))}
               </span>
             </div>
@@ -190,7 +192,7 @@ export function ReportsContent() {
                 const cost = stats.totalExpenses + stats.totalReceived - stats.tvaDeRecuperat;
                 const profit = revenue - cost;
                 return (
-                  <span className={profit >= 0 ? "text-emerald-600" : "text-red-600"}>
+                  <span className={profit >= 0 ? "text-[#2d8b7a]" : "text-[#c0392b]"}>
                     {formatCurrency(profit)}
                   </span>
                 );

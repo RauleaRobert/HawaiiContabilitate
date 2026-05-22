@@ -38,6 +38,8 @@ export function ExpenseFormDialog({
 }: ExpenseFormDialogProps) {
   const createExpense = useMutation(api.expenses.create);
   const categories = useQuery(api.categories.listByType, { type: "expense" });
+  const client = useQuery(api.clients.getById, { id: clientId });
+  const isVatPayer = client?.isVatPayer ?? false;
 
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
   const [category, setCategory] = useState("");
@@ -49,7 +51,7 @@ export function ExpenseFormDialog({
   const [isDeductible, setIsDeductible] = useState(true);
   const [loading, setLoading] = useState(false);
 
-  const tvaAmount = amount * (tvaRate / 100);
+  const tvaAmount = isVatPayer ? amount * (tvaRate / 100) : 0;
   const total = amount + tvaAmount;
 
   const formatCurrency = (val: number) =>
@@ -172,9 +174,9 @@ export function ExpenseFormDialog({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-4">
+          <div className={`grid gap-4 ${isVatPayer ? "grid-cols-3" : "grid-cols-2"}`}>
             <div className="space-y-2">
-              <Label>Suma (fara TVA) *</Label>
+              <Label>{isVatPayer ? "Suma (fara TVA) *" : "Suma *"}</Label>
               <Input
                 type="number"
                 min="0"
@@ -184,23 +186,25 @@ export function ExpenseFormDialog({
                 required
               />
             </div>
-            <div className="space-y-2">
-              <Label>TVA %</Label>
-              <Select
-                value={tvaRate.toString()}
-                onValueChange={(v) => v && setTvaRate(parseFloat(v))}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="19">19%</SelectItem>
-                  <SelectItem value="9">9%</SelectItem>
-                  <SelectItem value="5">5%</SelectItem>
-                  <SelectItem value="0">0%</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            {isVatPayer && (
+              <div className="space-y-2">
+                <Label>TVA %</Label>
+                <Select
+                  value={tvaRate.toString()}
+                  onValueChange={(v) => v && setTvaRate(parseFloat(v))}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="19">19%</SelectItem>
+                    <SelectItem value="9">9%</SelectItem>
+                    <SelectItem value="5">5%</SelectItem>
+                    <SelectItem value="0">0%</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <div className="space-y-2">
               <Label>Deductibila</Label>
               <Select
@@ -220,13 +224,17 @@ export function ExpenseFormDialog({
 
           <div className="rounded-lg bg-muted/50 p-3 text-sm space-y-1">
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Suma fara TVA:</span>
+              <span className="text-muted-foreground">
+                {isVatPayer ? "Suma fara TVA:" : "Suma:"}
+              </span>
               <span>{formatCurrency(amount)}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">TVA ({tvaRate}%):</span>
-              <span>{formatCurrency(tvaAmount)}</span>
-            </div>
+            {isVatPayer && (
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">TVA ({tvaRate}%):</span>
+                <span>{formatCurrency(tvaAmount)}</span>
+              </div>
+            )}
             <div className="flex justify-between font-bold border-t pt-1">
               <span>Total:</span>
               <span>{formatCurrency(total)}</span>

@@ -1,0 +1,94 @@
+Hawaii Contabilitate — implementation progress
+================================================
+
+DONE in this session
+--------------------
+EPIC 0 — Foundations (partial)
+  [x] Schema additions: incomes, documents, monthlyReports, notifications,
+      emailAccounts, legalUpdates (convex/schema.ts).
+  [x] Convex storage scaffolding for receipts (documents.ts).
+  [ ] Convex Auth + multi-tenant scoping. (DEFERRED — needs auth provider creds)
+  [ ] .env.local file (gitignored — see "ENV VARS" below).
+
+EPIC 1 — Expenses & Incomes per month, profit
+  [x] convex/incomes.ts CRUD + listByClientAndMonth.
+  [x] convex/expensesByMonth.ts list().
+  [x] convex/profit.ts yearly() — monthly + YTD aggregation across invoices,
+      expenses, and manual incomes.
+  [x] /incomes page + IncomesContent + IncomeFormDialog (VAT-aware).
+  [x] /expenses page now uses MonthPicker (filters by YYYY-MM).
+  [x] /reports/profit page with cards, recharts ComposedChart, monthly table.
+  [x] Dashboard: monthly profit + YTD profit cards (linking to /reports/profit).
+
+EPIC 2 — iPhone photo capture & OCR (Mindee)
+  [x] /documents page with camera + upload zones (uses input capture="environment").
+  [x] convex/documents.ts: generateUploadUrl, register, listByClient, getById,
+      runOcr action (Mindee receipts v5), postAsExpense converter.
+  [ ] Side-by-side review screen with confidence display + provider auto-merge.
+      Current UX: "Inregistreaza" button on review-status documents.
+
+EPIC 3 — Gmail ingestion
+  [ ] Convex action / OAuth flow.  (DEFERRED — needs Google OAuth client)
+  [x] emailAccounts table in schema, ready to store refresh tokens.
+
+EPIC 4 — Monthly accountant report
+  [x] convex/crons.ts wired for monthly build + 25th reminder.
+  [ ] PDF generator with @react-pdf/renderer.
+  [ ] Resend email delivery.
+  [ ] /reports archive UI (existing /reports stays as TVA reports for now).
+
+EPIC 5 — ANAF & legal updates
+  [x] convex/legal.ts scrape() — pulls ANAF + Monitorul Oficial RSS,
+      tags items (TVA, microintreprindere, e-Factura, SAF-T, salarii).
+  [x] /legal page listing items.
+  [x] Daily cron at 05:00 UTC.
+  [ ] LLM summarization + per-business action items.
+
+EPIC 6 — VAT (TVA) handling
+  [x] Expense form hides TVA fields when client.isVatPayer === false.
+  [x] Income form follows the same rule.
+  [ ] Invoice form parity.
+  [ ] D300/D394 helpers.
+
+EPIC 7 — Dashboard
+  [x] Profit (month/YTD) cards added.
+  [ ] Charts (12-month bar) — already present on /reports/profit.
+  [ ] Quick actions (Snap receipt CTA on dashboard).
+
+EPIC 8 — Suggestions: not started.
+
+Notion MCP task board
+  [ ] Awaiting Notion MCP install + integration token. Once available,
+      Cascade will create the "Hawaii Contabilitate Roadmap" database and
+      push every task above as a page with Status / Epic / Priority props.
+
+ENV VARS to set
+---------------
+Set in your Convex deployment (Settings -> Environment variables) or
+locally via `.env.local`:
+
+  MINDEE_API_KEY      — required for /documents OCR pipeline.
+  RESEND_API_KEY      — required when EPIC 4 PDF + email is wired.
+  GOOGLE_CLIENT_ID    — required for EPIC 3 Gmail OAuth.
+  GOOGLE_CLIENT_SECRET
+  OPENAI_API_KEY      — optional, for legal-update summarization (EPIC 5).
+
+To sign in to Convex (first run):
+  npx convex dev
+
+How to test what's already shippable
+------------------------------------
+1. `npm run dev`, open http://localhost:3000.
+2. Pick a client (or create "HawaiiWoodWorking"). Set `isVatPayer` accordingly.
+3. /expenses — month picker filters by month.
+4. /incomes — register manual cash/POS receipts.
+5. /reports/profit — see monthly + yearly profit chart.
+6. /documents — upload a photo. (OCR will error gracefully without MINDEE_API_KEY.)
+7. /legal — empty until the daily cron runs (05:00 UTC) or until you trigger
+   `internal.legal.scrape` manually from the Convex dashboard.
+
+Known TS lint
+-------------
+Pre-existing `asChild` errors on DropdownMenuTrigger across clients,
+expenses, invoices, header. Runtime-fine because base-ui passes unknown
+props through; not regressions from this session.

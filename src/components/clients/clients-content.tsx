@@ -82,7 +82,7 @@ export function ClientsContent() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Firme client</h1>
+          <h1 className="font-[var(--font-heading)] text-3xl tracking-tight text-[#2d1b0e]">Firme client</h1>
           <p className="text-muted-foreground">
             Gestioneaza firmele pentru care faci contabilitate
           </p>
@@ -196,10 +196,12 @@ export function ClientsContent() {
           </CardContent>
         </Card>
       ) : (
-        <Card className="border-dashed">
+        <Card className="border-dashed border-[#d4873f]/30 bg-gradient-to-br from-[#faf7f2] to-[#f5ebe0]">
           <CardContent className="flex flex-col items-center justify-center py-16">
-            <Building2 className="h-12 w-12 text-muted-foreground/50 mb-4" />
-            <h3 className="text-lg font-medium">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#d4873f]/10 mb-4">
+              <Building2 className="h-8 w-8 text-[#d4873f]" />
+            </div>
+            <h3 className="font-[var(--font-heading)] text-xl">
               {search ? "Niciun rezultat" : "Nicio firma adaugata"}
             </h3>
             <p className="text-sm text-muted-foreground mt-1 mb-4">

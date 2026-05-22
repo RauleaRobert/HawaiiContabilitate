@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useMutation } from "convex/react";
+import { useAction, useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { Id } from "../../../convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Search, Loader2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -85,6 +86,8 @@ export function ClientFormDialog({
 }: ClientFormDialogProps) {
   const createClient = useMutation(api.clients.create);
   const updateClient = useMutation(api.clients.update);
+  const lookupByCui = useAction(api.clients.lookupByCui);
+  const [lookupLoading, setLookupLoading] = useState(false);
 
   const [form, setForm] = useState<ClientFormData>(() => {
     if (editingClient) {
@@ -108,6 +111,39 @@ export function ClientFormDialog({
   });
 
   const [loading, setLoading] = useState(false);
+
+  const handleLookup = async () => {
+    const cui = form.cui.trim();
+    if (!cui) {
+      toast.error("Introdu CUI-ul firmei");
+      return;
+    }
+    setLookupLoading(true);
+    try {
+      const data = await lookupByCui({ cui });
+      if (!data) {
+        toast.error("Firma nu a fost gasita la ANAF");
+        return;
+      }
+      setForm((prev) => ({
+        ...prev,
+        name: data.name || prev.name,
+        cui: data.cui || prev.cui,
+        registrationNumber: data.registrationNumber ?? prev.registrationNumber,
+        address: data.address ?? prev.address,
+        city: data.city ?? prev.city,
+        county: data.county ?? prev.county,
+        contactPhone: data.contactPhone ?? prev.contactPhone,
+        isVatPayer: data.isVatPayer,
+      }));
+      toast.success("Date completate din ANAF");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Eroare la cautare";
+      toast.error(msg);
+    } finally {
+      setLookupLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -182,13 +218,37 @@ export function ClientFormDialog({
             </div>
             <div className="space-y-2">
               <Label htmlFor="cui">CUI *</Label>
-              <Input
-                id="cui"
-                placeholder="RO12345678"
-                value={form.cui}
-                onChange={(e) => updateField("cui", e.target.value)}
-                required
-              />
+              <div className="flex gap-2">
+                <Input
+                  id="cui"
+                  placeholder="RO12345678"
+                  value={form.cui}
+                  onChange={(e) => updateField("cui", e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleLookup();
+                    }
+                  }}
+                  required
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleLookup}
+                  disabled={lookupLoading || !form.cui.trim()}
+                  title="Cauta firma dupa CUI in ANAF"
+                >
+                  {lookupLoading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Search className="h-4 w-4" />
+                  )}
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Introdu CUI-ul si apasa cautare pentru a completa automat datele firmei.
+              </p>
             </div>
           </div>
 
